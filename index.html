@@ -1096,7 +1096,7 @@ function refreshActiveView() {
     else if (currentActiveCategory === 'gadgets') renderCategoryProducts('gadgets', '', '🎧 Gadgets - গ্যাজেট এবং ইলেকট্রিক');
     else if (currentActiveCategory === 'kids') renderCategoryProducts('clothing', 'kids', '🧒 Kids Clothing - বাচ্চাদের পোশাক');
     else if (currentActiveCategory === 'adult') renderCategoryProducts('clothing', 'adult', '👨‍💼 Adult Clothing - বড়দের পোশাক');
-  } else if ($('#view-product').classList.contains('active') && currentProductId) {
+  } else if ($('#view-notfound').classList.contains('active') && currentProductId) { const p = getProducts().find(x => x.id === currentProductId); if (p) { $('#view-notfound').classList.remove('active'); renderProduct(p); $('#view-product').classList.add('active'); } } else if ($('#view-product').classList.contains('active') && currentProductId) {
     const p = getProducts().find(x => x.id === currentProductId);
     if (p) renderProduct(p);
   }
@@ -1165,7 +1165,7 @@ window.addEventListener('popstate', () => {
   if (pId) {
     const p = getProducts().find(x => x.id === pId);
     if (p) { currentProductId = p.id; renderProduct(p); $('#view-product').classList.add('active'); }
-    else { $('#view-notfound').classList.add('active'); }
+    else { currentProductId = pId; $('#view-notfound').classList.add('active'); }
   } else { renderShop(); $('#view-shop').classList.add('active'); }
   updateAllBadges();
   initFirebaseRealtimeSync();
