@@ -766,9 +766,19 @@ function createProductCardHTML(p) {
     </article>`;
 }
 
+function sortProductsNewestFirst(list) {
+  return [...list].sort((a, b) => {
+    const timeOf = item => {
+      const match = String(item && item.id || '').match(/^p(\d{10,})$/);
+      return match ? Number(match[1]) : 0;
+    };
+    return timeOf(b) - timeOf(a);
+  });
+}
+
 function renderShop() {
   let settings = Object.assign({}, DEFAULT_SETTINGS, store.get('alleen_settings', {}));
-  let currentProducts = getProducts();
+  let currentProducts = sortProductsNewestFirst(getProducts());
   
   document.title = settings.shop + ' | ' + settings.field;
   applyGlobalLogo(settings.logo, settings.shop);
@@ -789,7 +799,7 @@ function renderCategoryProducts(cat, subcat, titleText) {
   const settings = Object.assign({}, DEFAULT_SETTINGS, store.get('alleen_settings', {}));
   applyGlobalLogo(settings.logo, settings.shop);
   $('#catPageTitle').textContent = titleText;
-  const allProducts = getProducts();
+  const allProducts = sortProductsNewestFirst(getProducts());
   const filtered = allProducts.filter(p => {
     if (subcat) return (p.category||'').toLowerCase() === cat.toLowerCase() && (p.subcategory||'').toLowerCase() === subcat.toLowerCase();
     return (p.category||'').toLowerCase() === cat.toLowerCase();
