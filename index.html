@@ -705,7 +705,7 @@ function go(view, param) {
     currentActiveCategory = 'adult';
     renderCategoryProducts('clothing', 'adult', '👨‍💼 Adult Clothing - বড়দের পোশাক');
     $('#view-cat-products').classList.add('active');
-  } else if (view === 'product' && param) {
+  } else if (view === 'custom-category' && param) { currentActiveCategory = param; var _c = customCategories.find(function(x){return x.slug===param;}); renderCategoryProducts(param, '', '🏷️ ' + (_c ? _c.name : param)); document.getElementById('view-cat-products').classList.add('active'); window.scrollTo({top:0,behavior:'auto'}); } else if (view === 'product' && param) {
     currentProductId = param;
     const p = getProducts().find(x => x.id === param);
     if (!p) { $('#view-notfound').classList.add('active'); return; }
@@ -1088,15 +1088,15 @@ function renderProduct(p) {
   }
 }
 
-function refreshActiveView() {
-  if ($('#view-shop').classList.contains('active')) {
+let customCategories=[];let catFromNode=null;let catFromSettings=null;function renderCustomCategoryCards(){var grid=document.getElementById('mainCatGrid');if(!grid)return;Array.prototype.slice.call(grid.querySelectorAll('[data-custom-cat]')).forEach(function(el){el.remove();});customCategories.forEach(function(c){var d=document.createElement('div');d.className='cat-card';d.setAttribute('data-custom-cat','1');d.onclick=function(){go('custom-category',c.slug);};d.innerHTML='<div class="cat-emoji">🏷️</div><div class="cat-name"></div><div class="cat-sub">সব পণ্য দেখুন</div>';d.querySelector('.cat-name').textContent=c.name;grid.appendChild(d);});}function applyCustomCategories(){var map={};[catFromSettings,catFromNode].forEach(function(src){if(src&&typeof src==='object')Object.keys(src).forEach(function(k){var c=src[k];if(c&&c.name)map[c.slug||k]={name:String(c.name),slug:String(c.slug||k),createdAt:c.createdAt||0};});});customCategories=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});renderCustomCategoryCards();var v=document.getElementById('view-cat-products');if(v&&v.classList.contains('active'))refreshActiveView();} function refreshActiveView() {
+  function refreshActiveView() { if ($('#view-shop').classList.contains('active')) {
     renderShop();
   } else if ($('#view-cat-products').classList.contains('active')) {
     if (currentActiveCategory === 'skincare') renderCategoryProducts('skincare', '', '🧴 Skincare - কসমেটিক্স');
     else if (currentActiveCategory === 'gadgets') renderCategoryProducts('gadgets', '', '🎧 Gadgets - গ্যাজেট এবং ইলেকট্রিক');
     else if (currentActiveCategory === 'kids') renderCategoryProducts('clothing', 'kids', '🧒 Kids Clothing - বাচ্চাদের পোশাক');
     else if (currentActiveCategory === 'adult') renderCategoryProducts('clothing', 'adult', '👨‍💼 Adult Clothing - বড়দের পোশাক');
-  } else if ($('#view-notfound').classList.contains('active') && currentProductId) { const p = getProducts().find(x => x.id === currentProductId); if (p) { $('#view-notfound').classList.remove('active'); renderProduct(p); $('#view-product').classList.add('active'); } } else if ($('#view-product').classList.contains('active') && currentProductId) {
+  else if(currentActiveCategory){var _cc=customCategories.find(function(x){return x.slug===currentActiveCategory;});renderCategoryProducts(currentActiveCategory,'','🏷️ '+(_cc?_cc.name:currentActiveCategory));} } else if ($('#view-notfound').classList.contains('active') && currentProductId) { const p = getProducts().find(x => x.id === currentProductId); if (p) { $('#view-notfound').classList.remove('active'); renderProduct(p); $('#view-product').classList.add('active'); } } else if ($('#view-product').classList.contains('active') && currentProductId) {
     const p = getProducts().find(x => x.id === currentProductId);
     if (p) renderProduct(p);
   }
@@ -1123,10 +1123,10 @@ function initFirebaseRealtimeSync() {
   });
 
   // ২. Settings Sync
-  db.ref('settings').on('value', snap => {
+  db.ref('categories').on('value', snap => { catFromNode = snap.val() || null; applyCustomCategories(); }, () => {}); db.ref('settings').on('value', snap => {
     const val = snap.val();
     if (val && typeof val === 'object') {
-      store.set('alleen_settings', Object.assign({}, DEFAULT_SETTINGS, val));
+      store.set('alleen_settings', Object.assign({}, DEFAULT_SETTINGS, val)); catFromSettings = val.customCategories || null; applyCustomCategories();
       refreshActiveView();
     }
   });
